@@ -1,0 +1,99 @@
+practical 1 
+
+CREATE KEYSPACE keyspace1 
+WITH replication = {
+    'class' : 'SimpleStrategy',
+    'replication_factor' : 3
+};
+
+USE keyspace1;
+
+
+
+
+
+
+
+
+CREATE TABLE dept (
+    dept_id int PRIMARY KEY,
+    dept_name text,
+    dept_loc text
+);
+
+CREATE TABLE emp (
+    emp_id int PRIMARY KEY,
+    emp_name text,
+    dept_id int,
+    email text,
+    phone text
+);
+
+
+
+
+
+
+
+
+INSERT INTO dept (dept_id, dept_name, dept_loc) 
+VALUES (1001, 'Accounts', 'Mumbai');
+
+INSERT INTO dept (dept_id, dept_name, dept_loc) 
+VALUES (2001, 'Marketing', 'Delhi');
+
+INSERT INTO dept (dept_id, dept_name, dept_loc) 
+VALUES (3001, 'HR', 'Chennai');
+
+
+
+
+
+
+
+INSERT INTO emp (emp_id, emp_name, dept_id, email, phone)
+VALUES (1001, 'ABCD', 1001, 'abc@company.com', '2211343455');
+
+INSERT INTO emp (emp_id, emp_name, dept_id, email, phone)
+VALUES (2001, 'GFED', 1001, 'dfe@company.com', '3322454566');
+
+INSERT INTO emp (emp_id, emp_name, dept_id, email, phone)
+VALUES (1300, 'HGIJ', 2001, 'hgij@company.com', '4433565677');
+
+INSERT INTO emp (emp_id, emp_name, dept_id, email, phone)
+VALUES (4001, 'MLKJ', 2001, 'jklm@company.com', '5544676788');
+
+INSERT INTO emp (emp_id, emp_name, dept_id, email, phone)
+VALUES (5001, 'PONM', 3001, 'ponm@company.com', '7766558899');
+
+INSERT INTO emp (emp_id, emp_name, dept_id, email, phone)
+VALUES (6001, 'PONM', 3001, 'ponm@company.com', '7766558844');
+
+
+
+
+
+select * from dept;
+
+
+
+UPDATE dept 
+SET dept_name = 'Human Resource'
+WHERE dept_id = 3001;
+
+
+
+select * from dept;
+
+
+
+
+delete from emp where emp_ID=3;
+select * from emp;
+
+
+
+
+
+
+
