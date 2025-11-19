@@ -1,0 +1,147 @@
+PRACTICAL 4  CREATE SAMPLE DATASET
+
+CODE:
+
+# --- 0. Create Sample Dataset ---
+ip_data_sample <- data.frame(
+  ID = c("ID001", "ID002", "ID003", "ID004", "ID005"),
+  IP_Address = c("192.168.1.1", "203.0.113.10", "10.0.0.5", "172.16.31.40", "198.51.100.22"),
+  Country = c("USA", "Germany", "Canada", "USA", "Japan"),
+  Latitude = c(40.7128, 52.5200, 43.6532, 41.8781, 35.6895),
+  Longitude = c(-74.0060, 13.4050, -79.3832, -87.6298, 139.6917),
+  `Place Name` = c("New York", "Berlin", "Toronto", "Chicago", "Tokyo"),
+  `Test IP Number` = c(3232235777, 3405803786, 167772165, 2886755112, 3325256726),
+  `Last IP Number` = c(3232235778, 3405803787, 167772166, 2886755113, 3325256727),
+  check.names = FALSE
+)
+
+# --- Save as CSV ---
+write.csv(ip_data_sample, "IP_DATA_ALL_Harshal.csv", row.names = FALSE)
+
+print("Sample file 'IP_DATA_ALL_Harshal.csv' has been created successfully.")
+
+
+
+
+
+
+
+
+
+LOADING DATASET
+
+CODE:
+
+# --- 1. Load the tidyverse library ---
+library(tidyverse)
+
+# --- Load the CSV dataset ---
+ip_data_all <- read_csv(
+  "IP_DATA_ALL.csv",  # Make sure the file path is correct
+  col_types = cols(
+    ID = col_character(),
+    IP_Address = col_character(),
+    Country = col_character(),
+    Latitude = col_double(),
+    Longitude = col_double(),
+    `Place Name` = col_character(),
+    `Test IP Number` = col_double(),
+    `Last IP Number` = col_double()
+  )
+)
+
+# --- Display the loaded dataset ---
+print(ip_data_all)
+
+
+
+
+
+
+
+RETRIVE DIFFERENT ATTRIBUTES 
+
+CODE:
+
+View(ip_data_all)
+
+cat("\n--- Data Structure ---\n")
+str(ip_data_all)
+
+cat("\n\n--- Statistical Summary ---\n")
+summary(ip_data_all)
+
+cat("\n\n--- Column Names ---\n")
+print(colnames(ip_data_all))
+
+
+
+
+
+
+
+
+3 (a) Identify and Fix Data Patterns (Problematic Column Names)  
+
+CODE:
+
+spec(ip_data_all)
+
+
+
+
+
+
+
+FIX PROBLEMATIC COLUMN NAMES
+
+CODE:
+
+library(janitor)
+
+ip_data_all_clean <- clean_names(ip_data_all)
+
+cat("\n\n--- Cleaned Column Names ---\n")
+print(colnames(ip_data_all_clean))
+
+cat("\n\n--- Data Frame with Cleaned Names ---\n")
+print(ip_data_all_clean)
+
+
+
+
+
+
+
+
+4)	Exploring Data Patterns (Additional Analysis)  
+
+CODE:
+
+
+
+cat("\n\n--- Frequency Count by Country ---\n")
+country_summary <- ip_data_all_clean %>% count(country, sort = TRUE)
+print(country_summary)
+
+cat("\n\n--- Average Location by Country ---\n")
+location_summary <- ip_data_all_clean %>% 
+  group_by(country) %>% 
+  summarise(
+    average_latitude = mean(latitude),
+    average_longitude = mean(longitude),
+    record_count = n()
+  )
+print(location_summary)
+
+ggplot(data = country_summary, aes(x = country, y = n, fill = country)) +
+  geom_bar(stat = "identity") +
+  labs(
+    title = "Number of IP Addresses by Country",
+    x = "Country",
+    y = "Count"
+  ) +
+  theme_minimal()
+
+
+
