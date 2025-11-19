@@ -1,0 +1,927 @@
+practical 5 perform error management 
+
+
+import pandas as pd
+import io
+
+print("--- Practical 1: Error Management with Pandas ---")
+
+# -------------------- 1. SAMPLE fallback DATA --------------------
+data = """name,age,signup_date
+John,25,2024-01-15
+Sara,,2024-02-20
+Mike,abc,2024-03-10
+John,25,2024-01-15
+"""
+
+# -------------------- 2. Load Data --------------------
+try:
+    df = pd.read_csv(r"                                               paste path here       ")
+    print("File loaded successfully from the given path.")
+except FileNotFoundError:
+    print("Error: File not found! Loading fallback sample data instead...\n")
+    df = pd.read_csv(io.StringIO(data))
+    print("Loaded fallback data:")
+    print(df)
+
+# -------------------- 3. Data Cleaning --------------------
+df_cleaned = df.copy()
+print("\n--- Starting Data Cleaning Process ---")
+
+# a) Handling Missing Values & Coercing invalid entries
+if 'age' in df_cleaned.columns:
+    df_cleaned['age'] = pd.to_numeric(df_cleaned['age'], errors='coerce')
+    median_age = df_cleaned['age'].median()
+    df_cleaned['age'].fillna(median_age, inplace=True)
+    print(f"\nStep 1: Filled missing/invalid 'age' values with median age ({median_age}).")
+
+# b) Correcting Data Types
+df_cleaned['age'] = df_cleaned['age'].astype(int)
+df_cleaned['signup_date'] = pd.to_datetime(df_cleaned['signup_date'], errors='coerce')
+print("Step 2: Converted 'age' to integer & 'signup_date' to datetime.")
+
+# c) Removing Duplicate Rows
+initial_rows = len(df_cleaned)
+df_cleaned.drop_duplicates(inplace=True)
+final_rows = len(df_cleaned)
+print(f"Step 3: Removed {initial_rows - final_rows} duplicate row(s).")
+
+# -------------------- 4. Display Cleaned Data --------------------
+print("\n--- Cleaned Data ---")
+print(df_cleaned)
+
+print("\nCleaned Data Info:")
+df_cleaned.info()
+
+print("\n--- Error Management Practical Complete ---")
+
+
+
+
+
+
+
+
+NETWORK ROUTING 
+
+CODE:
+import pandas as pd
+import networkx as nx
+import matplotlib.pyplot as plt
+
+print("--- Practical 2: Network Routing Diagram ---")
+
+# -------------------- 2. Load Data --------------------
+try:
+    df = pd.read_csv(r'------------------------------PASTE PATH HERE--------------------')
+    print("Loaded Router Data:")
+    print(df)
+except FileNotFoundError:
+    print("Error: 'sample2.csv' not found. Please create the file first.")
+    df = pd.DataFrame()
+
+# -------------------- 3. Build Graph if Data Exists --------------------
+if not df.empty:
+    G = nx.from_pandas_edgelist(df, 'source', 'target')
+    print("\nGraph created successfully.")
+    print(f"Number of nodes (routers): {G.number_of_nodes()}")
+    print(f"Number of edges (connections): {G.number_of_edges()}")
+
+    # -------------------- 4. Visualize the Network --------------------
+    plt.figure(figsize=(10, 8))
+
+    pos = nx.spring_layout(G, k=0.9, iterations=50)
+
+    # Draw the nodes and edges
+    nx.draw(
+        G,
+        pos,
+        with_labels=True,
+        node_color='yellow',
+        node_size=2000,
+        edge_color='gray',
+        font_size=12,
+        font_weight='bold'
+    )
+
+    plt.title("Network Routing Diagram", size=16)
+    print("\nDisplaying the network diagram...")
+    plt.show()
+
+else:
+    print("\nCould not generate diagram due to missing data.")
+
+print("\n--- Network Diagram Practical Complete ---")
+
+
+
+
+
+
+
+
+
+
+
+ACYCLIC GRAPH
+
+CODE:
+
+import pandas as pd
+import networkx as nx
+import matplotlib.pyplot as plt
+
+print("--- Practical 3: Acyclic Graph Construction ---")
+
+# -------------------- 2. Load Data --------------------
+try:
+    df = pd.read_csv(r"C:\Users\pc\OneDrive\Desktop\\Acyclic graph.csv")  # ← ADD YOUR PATH HERE
+    print("Loaded Graph Edge Data:")
+    print(df)
+except FileNotFoundError:
+    print("Error: 'sample3.csv' not found. Please create the file.")
+    df = pd.DataFrame()
+
+# -------------------- 3. Build Directed Graph --------------------
+if not df.empty:
+    G = nx.from_pandas_edgelist(df, 'source', 'target', create_using=nx.DiGraph())
+    print("\nDirected graph created successfully.")
+
+    # -------------------- 4. Check for Cycles --------------------
+    is_acyclic = nx.is_directed_acyclic_graph(G)
+    print(f"\nIs the graph acyclic? {is_acyclic}")
+
+    if not is_acyclic:
+        try:
+            cycles = list(nx.simple_cycles(G))
+            print("Cycles found in the graph:")
+            for i, cycle in enumerate(cycles, 1):
+                print(f"  Cycle {i}: {' -> '.join(cycle)} -> {cycle[0]}")
+        except Exception as e:
+            print(f"Error while detecting cycles: {e}")
+    else:
+        print("No cycles found. The graph is a DAG.")
+
+    # -------------------- 5. Visualize the Graph --------------------
+    plt.figure(figsize=(10, 8))
+    pos = nx.spring_layout(G, seed=42)
+
+    nx.draw(
+        G, pos,
+        with_labels=True,
+        node_color='powderblue',
+        node_size=2500,
+        font_size=12,
+        font_weight='bold',
+        arrows=True,
+        arrowstyle='->'
+    )
+
+    plt.title("Directed Graph Visualization", size=16)
+    print("\nDisplaying graph...")
+    plt.show()
+
+else:
+    print("\nCould not build graph due to missing data.")
+
+print("\n--- Acyclic Graph Practical Complete ---")
+
+
+
+
+
+
+
+
+BILLBOARD CONTENT SELECTION
+
+CODE:
+
+import pandas as pd
+
+print("--- Practical 4: Billboard Content Selection ---")
+
+# --- 2. Load Data ---
+try:
+    df = pd.read_csv(r"C:/Users/pc/OneDrive/Desktop//sample4.csv")
+    print("Available Billboard Ads Data:")
+    print(df)
+except FileNotFoundError:
+    print("Error: 'sample4.csv' not found at the given path.")
+    df = pd.DataFrame()
+
+if not df.empty:
+    # --- 3. Content Selection Logic ---
+    BUDGET = 50000
+    print(f"\nTotal Budget for Billboards: ${BUDGET:,.2f}")
+
+    # Calculate reach per dollar
+    df['reach_per_dollar'] = df['expected_reach'] / df['cost']
+
+    # Sort ads by reach_per_dollar
+    df_sorted = df.sort_values(by='reach_per_dollar', ascending=False)
+
+    print("\nAds sorted by 'Reach per Dollar':")
+    print(df_sorted)
+
+    # Greedy Selection
+    selected_ads = []
+    current_cost = 0
+    total_reach = 0
+
+    for index, ad in df_sorted.iterrows():
+        if current_cost + ad['cost'] <= BUDGET:
+            selected_ads.append(ad)
+            current_cost += ad['cost']
+            total_reach += ad['expected_reach']
+
+    # --- 4. Display Results ---
+    print("\n--- Billboard Content Plan ---")
+    if selected_ads:
+        selected_df = pd.DataFrame(selected_ads)
+        print("Selected Ads for Billboards:")
+        print(selected_df[['ad_id', 'content', 'cost', 'expected_reach']])
+
+        print("\n--- Summary ---")
+        print(f"Total Cost: ${current_cost:,.2f}")
+        print(f"Total Expected Reach: {total_reach:,.0f} impressions")
+    else:
+        print("No ads could be selected within the budget.")
+
+else:
+    print("\nCould not perform selection due to missing data.")
+
+print("\n--- Billboard Selection Practical Complete ---")    
+
+
+
+
+
+
+
+
+
+
+
+
+GML FILE GENERATE
+
+CODE:
+
+import pandas as pd
+import networkx as nx
+
+print("--- Practical 5: CSV to GML File Generation ---")
+
+# --- 2. Load Data ---
+try:
+    df = pd.read_csv(r"C:/Users/pc/OneDrive/Desktop//sample5.csv")  # <-- ADD YOUR PATH HERE
+    print("Loaded Network Data from CSV:")
+    print(df)
+except FileNotFoundError:
+    print("Error: 'sample5.csv' not found. Please create the file.")
+    df = pd.DataFrame()
+
+# --- 3. Build the Graph ---
+if not df.empty:
+    G = nx.from_pandas_edgelist(
+        df,
+        'source',
+        'target',
+        edge_attr=['relationship', 'weight'],  # Specify columns as edge attributes
+        create_using=nx.DiGraph()              # Create a directed graph
+    )
+    print("\nGraph built successfully from CSV data.")
+    print(f"Nodes: {G.number_of_nodes()}, Edges: {G.number_of_edges()}")
+
+    # --- 4. Export to GML ---
+    output_filename = 'output_graph.gml'
+    try:
+        nx.write_gml(G, output_filename)
+        print(f"\nSuccessfully exported the graph to '{output_filename}'")
+        print("You can open this file in a text editor or graph software like Gephi.")
+    except Exception as e:
+        print(f"\nError exporting to GML: {e}")
+
+else:
+    print("\nCould not generate GML file due to missing data.")
+
+print("\n--- GML Generation Practical Complete ---")
+ 
+
+
+
+
+
+
+
+WAREHOUSE LOCATION
+
+CODE:
+
+import pandas as pd
+import matplotlib.pyplot as plt
+import numpy as np
+
+print("--- Practical 6: Warehouse Location using Center of Gravity Method ---")
+
+# --- 2. Load Customer Data ---
+try:
+    customers_df = pd.read_csv(r"C:/Users/pc/OneDrive/Desktop//sample6.csv")  # <-- Add your CSV path here
+    print("\nLoaded Customer Locations:")
+    print(customers_df.head())
+except FileNotFoundError:
+    print("\nError: Could not find 'sample6.csv'.")
+    customers_df = pd.DataFrame()
+
+# --- 3. Calculate the Center of Gravity ---
+if not customers_df.empty:
+    
+    # Weighted calculation if 'shipment_volume' exists
+    if 'shipment_volume' in customers_df.columns:
+        print("\nFound 'shipment_volume' column. Performing a weighted calculation.")
+        avg_latitude = np.average(customers_df['latitude'], weights=customers_df['shipment_volume'])
+        avg_longitude = np.average(customers_df['longitude'], weights=customers_df['shipment_volume'])
+    else:
+        print("\nNo 'shipment_volume' column found. Performing a simple average calculation.")
+        avg_latitude = customers_df['latitude'].mean()
+        avg_longitude = customers_df['longitude'].mean()
+    
+    optimal_location = {
+        'latitude': avg_latitude,
+        'longitude': avg_longitude
+    }
+
+    # --- 4. Display the Optimal Location ---
+    print("\n--- Optimal Warehouse Location (Center of Gravity) ---")
+    print(f"Calculated Latitude:  {optimal_location['latitude']:.4f}")
+    print(f"Calculated Longitude: {optimal_location['longitude']:.4f}")
+
+    # --- 5. Visualize the Result ---
+    plt.figure(figsize=(12, 9))
+
+    # Plot customer locations
+    plt.scatter(
+        customers_df['longitude'],
+        customers_df['latitude'],
+        c='darkgreen',
+        label='Customer Locations',
+        alpha=0.7
+    )
+
+    # Highlight the calculated optimal location with a large star
+    plt.scatter(
+        optimal_location['longitude'],
+        optimal_location['latitude'],
+        c='magenta',
+        marker='*',
+        s=500,
+        label='Optimal Warehouse Location (Centroid)'
+    )
+
+    plt.title('Optimal Warehouse Location via Center of Gravity', size=16)
+    plt.xlabel('Longitude', size=12)
+    plt.ylabel('Latitude', size=12)
+    plt.legend()
+    plt.grid(True)
+    print("\nDisplaying visualization...")
+    plt.show()
+
+else:
+    print("\nCould not perform analysis due to missing data.")
+
+print("\n--- Center of Gravity Planning Practical Complete ---")
+
+
+
+
+
+
+CLUSTERING WAREHOUSE 
+
+CODE:
+
+import pandas as pd
+from sklearn.cluster import KMeans
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+print("--- Practical 7: Warehouse Location Planning via Clustering ---")
+
+# --- 2. Load Data ---
+try:
+    df = pd.read_csv(r"C:/Users/pc/OneDrive/Desktop//sample7.csv")  # <-- Add your CSV path here
+    print("Loaded Customer Locations Data:")
+    print(df.head())
+except FileNotFoundError:
+    print("Error: 'sample7.csv' not found. Please create the file.")
+    df = pd.DataFrame()
+
+# --- 3. Perform K-Means Clustering ---
+if not df.empty and all(col in df.columns for col in ['latitude', 'longitude']):
+    N_WAREHOUSES = 4
+    print(f"\nPlanning for {N_WAREHOUSES} new warehouse locations.")
+
+    kmeans = KMeans(n_clusters=N_WAREHOUSES, random_state=42, n_init=10)
+    customer_coords = df[['latitude', 'longitude']]
+
+    # Fit the model and assign each customer to a cluster
+    df['cluster'] = kmeans.fit_predict(customer_coords)
+
+    # Cluster centroids → proposed warehouse locations
+    warehouse_locations = kmeans.cluster_centers_
+
+    print("\nClustering complete.")
+    print("\nProposed New Warehouse Locations (Latitude, Longitude):")
+    for i, loc in enumerate(warehouse_locations):
+        print(f"  Warehouse {i+1}: Latitude={loc[0]:.4f}, Longitude={loc[1]:.4f}")
+
+    # --- 4. Visualize the Results ---
+    plt.figure(figsize=(12, 9))
+
+    # Scatter plot of customers, colored by cluster
+    sns.scatterplot(
+        x='longitude', y='latitude', hue='cluster', data=df,
+        palette='plasma_r', alpha=0.7, s=50, legend='full'
+    )
+
+    # Plot cluster centroids as large green 'X's
+    plt.scatter(
+        warehouse_locations[:, 1], warehouse_locations[:, 0],
+        s=400, c='green', marker='X', label='Proposed Warehouses'
+    )
+
+    plt.title('Customer Clusters and Proposed Warehouse Locations', size=16)
+    plt.xlabel('Longitude', size=12)
+    plt.ylabel('Latitude', size=12)
+    plt.legend(title='Customer Cluster')
+    plt.grid(True)
+    print("\nDisplaying visualization of customer clusters and warehouse sites...")
+    plt.show()
+
+else:
+    print("\nCould not perform clustering due to missing or invalid data.")
+
+print("\n--- Warehouse Location Practical Complete ---")
+
+
+
+
+
+
+
+
+
+
+SHIPPING ROUTE PLANNER
+
+CODE:
+
+import pandas as pd
+import networkx as nx
+import matplotlib.pyplot as plt
+
+print("--- Practical 8: Shipping Route Planner ---")
+
+# --- 2. Load Data ---
+try:
+    df = pd.read_csv(r"C:/Users/pc/OneDrive/Desktop//sample8.csv")  # <-- Add your CSV path here
+    print("Loaded Logistics Routes Data:")
+    print(df)
+except FileNotFoundError:
+    print("Error: 'sample8.csv' not found. Please create the file.")
+    df = pd.DataFrame()
+
+# --- 3. Build the Logistics Network Graph ---
+if not df.empty:
+    G = nx.from_pandas_edgelist(
+        df,
+        'source',
+        'target',
+        edge_attr='cost',
+        create_using=nx.Graph()
+    )
+    print("\nLogistics network graph created.")
+
+    # --- 4. Find the Best Route ---
+    start_node = 'Mumbai'
+    end_node = 'New York'
+
+    try:
+        # Dijkstra's algorithm for shortest path
+        path = nx.dijkstra_path(G, source=start_node, target=end_node, weight='cost')
+        cost = nx.dijkstra_path_length(G, source=start_node, target=end_node, weight='cost')
+
+        print(f"\n--- Best Route Plan from {start_node} to {end_node} ---")
+        print(f"Path: {' -> '.join(path)}")
+        print(f"Total Cost: {cost}")
+
+        # --- 5. Visualize the Route ---
+        plt.figure(figsize=(12, 8))
+        pos = nx.spring_layout(G, k=0.8, seed=42)
+
+        # Draw the full network
+        nx.draw(G, pos, with_labels=True, node_color='beige', node_size=2000, font_size=10)
+
+        # Highlight the nodes and edges in the best path
+        path_edges = list(zip(path, path[1:]))
+        nx.draw_networkx_nodes(G, pos, nodelist=path, node_color='lime', node_size=2500)
+        nx.draw_networkx_edges(G, pos, edgelist=path_edges, edge_color='crimson', width=2)
+
+        # Draw edge labels (costs)
+        edge_labels = nx.get_edge_attributes(G, 'cost')
+        nx.draw_networkx_edge_labels(G, pos, edge_labels=edge_labels)
+
+        plt.title(f"Optimal Shipping Route: {start_node} to {end_node}", size=16)
+        plt.show()
+
+    except nx.NetworkXNoPath:
+        print(f"\nNo path could be found between {start_node} and {end_node}.")
+    except nx.NodeNotFound as e:
+        print(f"\nError: {e}. Check if nodes are in the data file.")
+
+else:
+    print("\nCould not plan routes due to missing data.")
+
+print("\n--- Shipping Route Planner Practical Complete ---")
+
+
+
+
+
+
+
+
+
+CONTAINER PACKING OPTIMIZER
+
+CODE:
+
+import pandas as pd
+
+print("--- Practical 9: Container Packing Optimizer ---")
+
+# --- 2. Load Data and Define Constraints ---
+CONTAINER_VOLUME_CAPACITY = 25.0  # in cubic meters
+
+try:
+    df = pd.read_csv(r"C:/Users/pc/OneDrive/Desktop//sample9.csv")  # <-- Add your CSV path here
+    print("Available Items for Shipping:")
+    print(df)
+except FileNotFoundError:
+    print("Error: 'sample9.csv' not found. Please create the file.")
+    df = pd.DataFrame()
+
+if not df.empty:
+    # --- 3. Optimization Logic (Greedy Approach) ---
+    # Calculate value density (value per unit volume)
+    df['value_density'] = df['value'] / df['volume']
+    df_sorted = df.sort_values(by='value_density', ascending=False)
+    
+    print("\nItems sorted by value density:")
+    print(df_sorted)
+    
+    packed_items_indices = []
+    remaining_volume = CONTAINER_VOLUME_CAPACITY
+
+    for index, item in df_sorted.iterrows():
+        if item['volume'] <= remaining_volume:
+            packed_items_indices.append(index)
+            remaining_volume -= item['volume']
+
+    # --- 4. Display Results ---
+    best_packing_option = df.loc[packed_items_indices]
+    remaining_items = df.drop(packed_items_indices)
+
+    print(f"\n--- Best Packing Option for Container (Capacity: {CONTAINER_VOLUME_CAPACITY} m³) ---")
+    if not best_packing_option.empty:
+        print(best_packing_option[['item_id', 'item_name', 'value', 'volume']])
+        print("\n--- Summary of Best Option ---")
+        print(f"Total Packed Value: ${best_packing_option['value'].sum():,.2f}")
+        print(f"Total Packed Volume: {best_packing_option['volume'].sum():.2f} m³")
+        print(f"Volume Used: {(best_packing_option['volume'].sum() / CONTAINER_VOLUME_CAPACITY) * 100:.2f}%")
+    else:
+        print("No items could be packed.")
+
+    # Delete the best packing option → show remaining items
+    print("\n--- Remaining Items Not Packed ---")
+    if not remaining_items.empty:
+        print(remaining_items[['item_id', 'item_name', 'value', 'volume']])
+    else:
+        print("All items were packed.")
+
+else:
+    print("\nCould not perform optimization due to missing data.")
+
+print("\n--- Container Packing Practical Complete ---")
+
+
+
+
+
+
+
+
+DILEVERY ROUTE 
+
+CODE:
+
+import pandas as pd
+import networkx as nx
+from itertools import permutations
+import matplotlib.pyplot as plt
+import math
+
+print("--- Practical 10: Delivery Route Creation (TSP) ---")
+
+# --- 2. Load Data ---
+try:
+    df = pd.read_csv(r"C:/Users/pc/OneDrive/Desktop//sample10.csv")  # <-- Add your CSV path here
+    print("Delivery Locations:")
+    print(df)
+except FileNotFoundError:
+    print("Error: 'sample10.csv' not found. Please create the file.")
+    df = pd.DataFrame()
+
+# Function to calculate Euclidean distance between two points
+def calculate_distance(p1, p2):
+    return math.sqrt((p1['longitude'] - p2['longitude'])**2 + (p1['latitude'] - p2['latitude'])**2)
+
+if not df.empty:
+    # --- 3. Build a Complete Graph ---
+    G = nx.Graph()
+    locations = {row['location_id']: {'lat': row['latitude'], 'lon': row['longitude']} 
+                 for index, row in df.iterrows()}
+
+    # Brute-force solver (suitable for <=9 stops)
+    depot = 'Depot'
+    other_locations = [loc for loc in df['location_id'] if loc != depot]
+
+    if len(other_locations) > 8:
+        print("\nWarning: Too many locations for brute-force. Consider a heuristic approach for >9 stops.")
+
+    shortest_path = None
+    min_distance = float('inf')
+
+    # Generate all possible routes (permutations)
+    for p in permutations(other_locations):
+        current_route = [depot] + list(p) + [depot]
+        current_distance = 0
+        for i in range(len(current_route) - 1):
+            loc1_id = current_route[i]
+            loc2_id = current_route[i+1]
+            point1 = {'latitude': locations[loc1_id]['lat'], 'longitude': locations[loc1_id]['lon']}
+            point2 = {'latitude': locations[loc2_id]['lat'], 'longitude': locations[loc2_id]['lon']}
+            current_distance += calculate_distance(point1, point2)
+
+        if current_distance < min_distance:
+            min_distance = current_distance
+            shortest_path = current_route
+
+    # --- 4. Display the Optimal Route ---
+    print("\n--- Optimal Delivery Route ---")
+    print(f"Route: {' -> '.join(shortest_path)}")
+    print(f"Total Distance: {min_distance:.2f} (in coordinate units)")
+
+    # --- 5. Visualize the Route ---
+    plt.figure(figsize=(10, 8))
+    pos = {row['location_id']: (row['longitude'], row['latitude']) for index, row in df.iterrows()}
+
+    nx.draw(G, pos, with_labels=True, node_color='lightblue', node_size=1500, labels={n:n for n in pos})
+
+    path_edges = list(zip(shortest_path, shortest_path[1:]))
+    nx.draw_networkx_nodes(G, pos, nodelist=df['location_id'], node_color='salmon')
+    nx.draw_networkx_labels(G, pos, labels={n:n for n in pos})
+    nx.draw_networkx_edges(G, pos, edgelist=path_edges, edge_color='yellowgreen', width=2, arrows=True, arrowsize=20)
+
+    plt.title("Optimal Delivery Route", size=16)
+    plt.xlabel("Longitude")
+    plt.ylabel("Latitude")
+    plt.show()
+
+else:
+    print("\nCould not create route due to missing data.")
+
+print("\n--- Delivery Route Practical Complete ---")
+
+
+
+
+
+
+
+SIMPLE FOREX TRADING PLANNER
+
+CODE:
+
+import pandas as pd
+import matplotlib.pyplot as plt
+
+print("--- Practical 11: Simple Forex Trading Planner ---")
+
+# --- 2. Load and Prepare Data ---
+try:
+    df = pd.read_csv(r"C:/Users/pc/OneDrive/Desktop//sample11.csv", 
+                     index_col='Date', parse_dates=True)  # <-- Add your CSV path here
+    print("Loaded EUR/USD Forex Data:")
+    print(df.head())
+except FileNotFoundError:
+    print("Error: 'sample11.csv' not found. Please create the file.")
+    df = pd.DataFrame()
+
+if not df.empty:
+    # --- 3. Calculate Moving Averages (MA) ---
+    SHORT_WINDOW = 20  # 20-day short-term MA
+    LONG_WINDOW = 50   # 50-day long-term MA
+
+    df['Short_MA'] = df['Close'].rolling(window=SHORT_WINDOW, min_periods=1).mean()
+    df['Long_MA'] = df['Close'].rolling(window=LONG_WINDOW, min_periods=1).mean()
+
+    # --- 4. Generate Trading Signals ---
+    # 1 = Buy, -1 = Sell, 0 = Hold
+    df['Signal'] = 0
+    df.loc[df['Short_MA'] > df['Long_MA'], 'Signal'] = 1
+    df.loc[df['Short_MA'] < df['Long_MA'], 'Signal'] = -1
+
+    # Identify crossover points
+    df['Position'] = df['Signal'].diff()
+
+    # --- 5. Display Trading Plan ---
+    print("\n--- Trading Signals ---")
+    print("1 = BUY, -1 = SELL")
+    signals = df[df['Position'] != 0]
+    print(signals[['Close', 'Short_MA', 'Long_MA', 'Position']].tail(10))
+
+    # --- 6. Visualize the Strategy ---
+    plt.figure(figsize=(14, 8))
+    plt.plot(df['Close'], label='EUR/USD Close Price', alpha=0.5)
+    plt.plot(df['Short_MA'], label=f'{SHORT_WINDOW}-Day MA', color='green')
+    plt.plot(df['Long_MA'], label=f'{LONG_WINDOW}-Day MA', color='red')
+
+    # Plot Buy signals (Golden Cross)
+    plt.plot(df[df['Position'] == 2].index,
+             df['Short_MA'][df['Position'] == 2],
+             '^', markersize=12, color='blue', label='Buy Signal')
+
+    # Plot Sell signals (Death Cross)
+    plt.plot(df[df['Position'] == -2].index,
+             df['Short_MA'][df['Position'] == -2],
+             'v', markersize=12, color='purple', label='Sell Signal')
+
+    plt.title('Forex Trading Planner: EUR/USD Moving Average Crossover', size=16)
+    plt.xlabel('Date', size=12)
+    plt.ylabel('Price', size=12)
+    plt.legend()
+    plt.grid(True)
+    plt.show()
+
+else:
+    print("\nCould not generate plan due to missing data.")
+
+print("\n--- Forex Planner Practical Complete ---")
+
+
+
+
+
+
+
+
+BALANCESHEET DATA CLEANING
+
+CODE:
+
+import pandas as pd
+import numpy as np
+
+print("--- Practical 12: Balance Sheet Data Cleaning ---")
+
+# --- 2. Load Messy Data ---
+try:
+    df = pd.read_csv(r"C:/Users/pc/OneDrive/Desktop//sample12.csv")  # <-- Add your CSV path here
+    print("--- Original Messy Data ---")
+    print(df)
+    print("\nOriginal Data Types:")
+    print(df.dtypes)
+except FileNotFoundError:
+    print("Error: 'sample12.csv' not found. Please create the file.")
+    df = pd.DataFrame()
+
+if not df.empty:
+    df_cleaned = df.copy()
+
+    # --- 3. Data Cleaning Process ---
+    print("\n--- Starting Cleaning Process ---")
+
+    # a) Correct Data Types
+    financial_cols = ['Total Assets', 'Total Liabilities', 'Shareholders Equity']
+    for col in financial_cols:
+        df_cleaned[col] = pd.to_numeric(df_cleaned[col], errors='coerce')
+    print("Step 1: Converted financial columns to numeric types.")
+
+    # b) Handle Missing Values (NaN)
+    df_cleaned[financial_cols] = df_cleaned[financial_cols].fillna(0)
+    print("Step 2: Filled missing numerical values with 0.")
+
+    # --- 4. Data Validation ---
+    df_cleaned['Calculated Equity'] = df_cleaned['Total Assets'] - df_cleaned['Total Liabilities']
+    df_cleaned['Is Balanced'] = np.isclose(df_cleaned['Calculated Equity'], df_cleaned['Shareholders Equity'])
+    print("Step 3: Performed validation (Assets = Liabilities + Equity).")
+
+    # --- 5. Display Cleaned and Validated Data ---
+    print("\n--- Cleaned and Processed Balance Sheet ---")
+    final_cols = ['Company', 'Year'] + financial_cols + ['Is Balanced']
+    print(df_cleaned[final_cols])
+
+    # Flag unbalanced entries
+    unbalanced = df_cleaned[df_cleaned['Is Balanced'] == False]
+    if not unbalanced.empty:
+        print("\n--- Warning: Unbalanced Entries Found! ---")
+        print(unbalanced[final_cols])
+    else:
+        print("\nSuccess: All entries are balanced.")
+
+else:
+    print("\nCould not process data file.")
+
+print("\n--- Balance Sheet Processing Practical Complete ---")
+
+
+
+
+
+
+
+
+
+PAYROLL GENERATOR
+
+CODE:
+
+import pandas as pd
+
+print("--- Practical 13: Payroll Generator ---")
+
+# --- 2. Load Employee Data ---
+try:
+    df = pd.read_csv(r"C:/Users/pc/OneDrive/Desktop//sample13.csv")  # <-- Add your CSV path here
+    print("--- Input Employee Data ---")
+    print(df)
+except FileNotFoundError:
+    print("Error: 'sample13.csv' not found. Please create the file.")
+    df = pd.DataFrame()
+
+if not df.empty:
+    # --- 3. Perform Payroll Calculations ---
+
+    # a) Calculate Gross Pay with overtime (hours > 40 at 1.5x rate)
+    def calculate_gross_pay(row):
+        regular_hours = min(row['hours_worked'], 40)
+        overtime_hours = max(row['hours_worked'] - 40, 0)
+        regular_pay = regular_hours * row['hourly_rate']
+        overtime_pay = overtime_hours * row['hourly_rate'] * 1.5
+        return regular_pay + overtime_pay
+
+    df['gross_pay'] = df.apply(calculate_gross_pay, axis=1)
+
+    # b) Calculate Tax Deduction
+    df['tax_deduction'] = df['gross_pay'] * df['tax_rate_percent'] / 100
+
+    # c) Calculate Net Pay
+    df['net_pay'] = df['gross_pay'] - df['tax_deduction']
+
+    # --- 4. Generate and Display Payroll Report ---
+    print("\n--- Generated Payroll Report ---")
+
+    # Format currency columns for readability
+    currency_cols = ['hourly_rate', 'gross_pay', 'tax_deduction', 'net_pay']
+    report_df = df.copy()
+    for col in currency_cols:
+        report_df[col] = report_df[col].map('${:,.2f}'.format)
+
+    print(report_df)
+
+    # --- 5. Export to CSV ---
+    output_filename = r"C:/Users/pc/OneDrive/Desktop/YASH/payroll_report.csv"
+    try:
+        df.to_csv(output_filename, index=False)
+        print(f"\nPayroll report successfully saved to '{output_filename}'")
+    except Exception as e:
+        print(f"\nError saving report: {e}")
+
+else:
+    print("\nCould not generate payroll due to missing data.")
+
+print("\n--- Payroll Generation Practical Complete ---")
+
+
+
+
+
+
+
+
+
+
+
+
